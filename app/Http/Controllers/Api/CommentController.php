@@ -7,6 +7,8 @@ use App\Http\Requests\StoreCommentRequest;
 use App\Models\Comment;
 use App\Services\Contracts\CommentServiceInterface;
 use Illuminate\Support\Facades\Cache;
+use App\Notifications\NewCommentNotification;
+use App\Models\Article;
 
 class CommentController extends Controller
 {
@@ -24,7 +26,9 @@ class CommentController extends Controller
         ]);
 
         Cache::forget('dashboard_stats');
-        
+        $article = Article::find($request->commentable_id);
+    $article->user->notify(new NewCommentNotification());
+
         return response()->json($comment, 201);
     }
 
